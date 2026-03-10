@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Urban Flood Risk Intelligence</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="card">
+    <h1>🌊 Urban Flood Risk Intelligence System</h1>
+    <p class="subtitle">AI-Based Early Flood Prediction Platform</p>
+
+    <form action="/predict" method="POST">
+
+        <!-- Automatic Mode -->
+        <div class="auto-section">
+            <label class="auto-toggle">
+                <input type="checkbox" name="use_auto">
+                Use Automatic Location Data
+            </label>
+
+            <input type="text" name="city" placeholder="Enter City (Required for Auto Mode)">
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Manual Inputs -->
+        <div class="input-group">
+            <label>5-Day Cumulative Rainfall (mm)</label>
+            <input type="number" step="0.01" name="rain">
+        </div>
+
+        <div class="input-group">
+            <label>3-Day Avg River Discharge</label>
+            <input type="number" step="0.01" name="discharge">
+        </div>
+
+        <div class="input-group">
+            <label>Soil Moisture Index (Observed Range: 2–36)</label>
+            <input type="number" step="1" name="soil">
+        </div>
+
+        <button type="submit">Analyze Flood Risk</button>
+    </form>
+
+    {% if error %}
+    <div class="result-box error-box">
+        <h3>{{ error }}</h3>
+    </div>
+    {% endif %}
+
+    {% if prediction is not none %}
+    <div class="result-box">
+
+        {% if prediction == 1 %}
+            <h2 class="danger">⚠ Flood Likely</h2>
+        {% else %}
+            <h2 class="safe">✅ No Flood Risk</h2>
+        {% endif %}
+
+        <div class="probability-section">
+            <div class="probability-number">{{ probability }}%</div>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: {{ probability }}%;"></div>
+            </div>
+        </div>
+
+        {% if source %}
+        <div class="source-box">
+            <strong>Data Mode:</strong> {{ source }}
+        </div>
+        {% endif %}
+
+        <div class="values-box">
+            <h4>Values Used For Prediction</h4>
+
+            <p>
+                <strong>Rainfall:</strong> {{ rain }}
+                {% if rain_src %}
+                <span class="source">(Source: {{ rain_src }})</span>
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>River Discharge:</strong> {{ discharge }}
+                {% if dis_src %}
+                <span class="source">(Source: {{ dis_src }})</span>
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>Soil Moisture:</strong> {{ soil }}
+                {% if soil_src %}
+                <span class="source">(Source: {{ soil_src }})</span>
+                {% endif %}
+            </p>
+
+        </div>
+
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
